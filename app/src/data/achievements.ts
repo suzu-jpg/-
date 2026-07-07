@@ -1,0 +1,81 @@
+import type { AchievementDef } from '../types';
+
+export const ACHIEVEMENT_DEFS: AchievementDef[] = [
+  {
+    id: 'first_correct',
+    title: 'はじめの一歩',
+    description: 'はじめて問題に正解する',
+    icon: '🔰',
+    check: (ctx) => ctx.totalCorrect >= 1,
+  },
+  {
+    id: 'correct100',
+    title: '努力の証',
+    description: '累計100問正解する',
+    icon: '📘',
+    check: (ctx) => ctx.totalCorrect >= 100,
+  },
+  {
+    id: 'correct300',
+    title: '英語マスターへの道',
+    description: '累計300問正解する',
+    icon: '📚',
+    check: (ctx) => ctx.totalCorrect >= 300,
+  },
+  {
+    id: 'streak10',
+    title: '止まらない快進撃',
+    description: '10連続正解を達成する',
+    icon: '🔥',
+    check: (ctx) => ctx.bestStreak >= 10,
+  },
+  {
+    id: 'login3',
+    title: '三日坊主卒業',
+    description: '3日連続でログインする',
+    icon: '📅',
+    check: (ctx) => ctx.loginStreak >= 3,
+  },
+  {
+    id: 'login7',
+    title: '継続は力なり',
+    description: '7日連続でログインする',
+    icon: '🗓️',
+    check: (ctx) => ctx.loginStreak >= 7,
+  },
+  {
+    id: 'level10',
+    title: '成長の証',
+    description: 'プレイヤーレベル10に到達する',
+    icon: '⭐',
+    check: (ctx) => ctx.playerLevel >= 10,
+  },
+  {
+    id: 'level25',
+    title: 'ベテラン冒険者',
+    description: 'プレイヤーレベル25に到達する',
+    icon: '🌟',
+    check: (ctx) => ctx.playerLevel >= 25,
+  },
+  {
+    id: 'boss_all',
+    title: '攻略完了',
+    description: '全ダンジョンのボスを倒す',
+    icon: '🏆',
+    check: (ctx) => ctx.clearedBosses.length >= 4,
+  },
+  {
+    id: 'collector',
+    title: 'テイマーへの道',
+    description: '幻獣を3種類以上仲間にする',
+    icon: '🥚',
+    check: (ctx) => ctx.ownedCreatureCount >= 3,
+  },
+  {
+    id: 'final_form',
+    title: '幻獣、真の姿へ',
+    description: '幻獣を完全体まで進化させる',
+    icon: '🐉',
+    check: (ctx) => ctx.maxCreatureStage >= 3,
+  },
+];
