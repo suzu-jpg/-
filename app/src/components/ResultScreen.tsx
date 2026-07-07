@@ -2,7 +2,7 @@ import type { SessionResult } from '../store/useGameStore';
 import type { StageDef } from '../data/questions';
 import { getSpecies } from '../data/creatures';
 import { ACHIEVEMENT_DEFS } from '../data/achievements';
-import { BOSS_PASS_THRESHOLD } from '../data/questions';
+import { BOSS_COMPOSITION_PASS_AVG } from '../data/compositions';
 
 interface Props {
   result: SessionResult;
@@ -22,8 +22,14 @@ export default function ResultScreen({ result, stage, onExit }: Props) {
           {isBoss ? (won ? `${stage.bossName}を倒した！` : 'ボスに敗れた…') : '特訓終了！'}
         </h2>
         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-          {result.correctCount}/{result.total} 問正解
-          {isBoss && !won && `（クリアには${BOSS_PASS_THRESHOLD}問以上の正解が必要）`}
+          {isBoss ? (
+            <>
+              英作文の平均スコア {result.avgScore ?? 0}点
+              {!won && `（クリアには平均${BOSS_COMPOSITION_PASS_AVG}点以上が必要）`}
+            </>
+          ) : (
+            <>{result.correctCount}/{result.total} 問正解</>
+          )}
         </p>
 
         {result.stageUnlocked && (

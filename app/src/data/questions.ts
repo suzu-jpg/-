@@ -3,19 +3,31 @@ import { LEVEL1_QUESTIONS } from './questions.level1';
 import { LEVEL2_QUESTIONS } from './questions.level2';
 import { LEVEL3_QUESTIONS } from './questions.level3';
 import { LEVEL4_QUESTIONS } from './questions.level4';
+import { TOEIC_LEVEL3, TOEIC_LEVEL4 } from './questions.toeic';
+import {
+  GRAMMAR_LEVEL1,
+  GRAMMAR_LEVEL2,
+  GRAMMAR_LEVEL3,
+  GRAMMAR_LEVEL4,
+} from './questions.grammar';
+
+const POOL_LEVEL1: Question[] = [...LEVEL1_QUESTIONS, ...GRAMMAR_LEVEL1];
+const POOL_LEVEL2: Question[] = [...LEVEL2_QUESTIONS, ...GRAMMAR_LEVEL2];
+const POOL_LEVEL3: Question[] = [...LEVEL3_QUESTIONS, ...TOEIC_LEVEL3, ...GRAMMAR_LEVEL3];
+const POOL_LEVEL4: Question[] = [...LEVEL4_QUESTIONS, ...TOEIC_LEVEL4, ...GRAMMAR_LEVEL4];
 
 export const ALL_QUESTIONS: Question[] = [
-  ...LEVEL1_QUESTIONS,
-  ...LEVEL2_QUESTIONS,
-  ...LEVEL3_QUESTIONS,
-  ...LEVEL4_QUESTIONS,
+  ...POOL_LEVEL1,
+  ...POOL_LEVEL2,
+  ...POOL_LEVEL3,
+  ...POOL_LEVEL4,
 ];
 
 export const QUESTIONS_BY_LEVEL: Record<StageLevel, Question[]> = {
-  1: LEVEL1_QUESTIONS,
-  2: LEVEL2_QUESTIONS,
-  3: LEVEL3_QUESTIONS,
-  4: LEVEL4_QUESTIONS,
+  1: POOL_LEVEL1,
+  2: POOL_LEVEL2,
+  3: POOL_LEVEL3,
+  4: POOL_LEVEL4,
 };
 
 export interface StageDef {

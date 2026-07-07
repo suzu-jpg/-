@@ -40,6 +40,7 @@ export interface SessionResult {
   wrongCount: number;
   total: number;
   bossPassed?: boolean;
+  avgScore?: number; // 和文英訳ボス戦の平均スコア
   stageUnlocked: boolean;
   unlockedSpeciesId?: string;
   newAchievements: string[];
@@ -75,6 +76,10 @@ interface GameState {
   setActiveCreature: (speciesId: string) => void;
   claimDailyMission: (id: string) => boolean;
   evaluateAchievements: () => string[];
+  /** 和文英訳1問ぶんの報酬(スコアに応じた経験値・コイン)を付与する */
+  awardCompositionReward: (score: number) => void;
+  /** ボス戦(和文英訳)の結果を確定し、解放・実績などを反映する */
+  resolveBoss: (level: StageLevel, passed: boolean) => SessionResult;
   resetProgress: () => void;
 }
 
@@ -261,6 +266,61 @@ export const useGameStore = create<GameState>()(
 
         set({ session: null });
         return result;
+      },
+
+      awardCompositionReward: (score) => {
+        // スコア(0〜100)に比例した経験値・コインを付与
+        const expGain = Math.round(6 + (score / 100) * 24); // 6〜30
+        const coinGain = Math.round(3 + (score / 100) * 15); // 3〜18
+        set((st) => {
+          const playerResult = addExp(st.playerLevel, st.playerExp, expGain);
+          let ownedCreatures = st.ownedCreatures;
+          const active = st.ownedCreatures[st.activeSpeciesId];
+          if (active) {
+            const creatureResult = addExp(active.level, active.exp, expGain);
+            ownedCreatures = {
+              ...st.ownedCreatures,
+              [st.activeSpeciesId]: { ...active, level: creatureResult.level, exp: creatureResult.exp },
+            };
+          }
+          return {
+            playerLevel: playerResult.level,
+            playerExp: playerResult.exp,
+            coins: st.coins + coinGain,
+            ownedCreatures,
+          };
+        });
+      },
+
+      resolveBoss: (level, passed) => {
+        const s = get();
+        let stageUnlocked = false;
+        let unlockedSpeciesId: string | undefined;
+
+        if (passed && !s.clearedBosses.includes(level)) {
+          set((st) => ({ clearedBosses: [...st.clearedBosses, level] }));
+          const nextLevel = (level + 1) as StageLevel;
+          if (nextLevel <= 4 && !get().unlockedStages.includes(nextLevel)) {
+            set((st) => ({ unlockedStages: [...st.unlockedStages, nextLevel] }));
+            stageUnlocked = true;
+            const species = CREATURE_SPECIES.find((sp) => sp.unlockStage === nextLevel);
+            if (species) unlockedSpeciesId = species.id;
+          }
+        }
+
+        const newAchievements = get().evaluateAchievements();
+
+        return {
+          phase: 'boss',
+          level,
+          correctCount: 0,
+          wrongCount: 0,
+          total: 0,
+          bossPassed: passed,
+          stageUnlocked,
+          unlockedSpeciesId,
+          newAchievements,
+        };
       },
 
       hatchCreature: (speciesId) => {

@@ -85,3 +85,23 @@ export interface AchievementCheckCtx {
 export type StagePhase = 'battle' | 'boss';
 
 export type Tab = 'home' | 'map' | 'zukan' | 'achievements';
+
+// 和文英訳のお題
+export interface CompositionPrompt {
+  id: string;
+  level: StageLevel;
+  japanese: string; // 和文のお題
+  modelAnswers: string[]; // 模範解答(表記ゆれを許容するため複数)
+  keywords: string[]; // 採点で重視する語(小文字・語幹で比較)
+  point: string; // 学習ポイント(文法・語彙の観点)
+  hint?: string; // 任意のヒント
+}
+
+// 英作文の採点結果
+export interface GradeResult {
+  score: number; // 0〜100
+  passed: boolean; // 合格ライン(60点)以上か
+  feedback: string; // 日本語の添削コメント
+  corrected: string; // 添削後の英文例(模範例)
+  source: 'ai' | 'local'; // AI採点かローカル(デモ)採点か
+}

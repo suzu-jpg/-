@@ -6,9 +6,10 @@ import type { Tab } from '../types';
 
 interface Props {
   onNavigate: (tab: Tab) => void;
+  onOpenSettings: () => void;
 }
 
-export default function HomeDashboard({ onNavigate }: Props) {
+export default function HomeDashboard({ onNavigate, onOpenSettings }: Props) {
   const playerLevel = useGameStore((s) => s.playerLevel);
   const playerExp = useGameStore((s) => s.playerExp);
   const coins = useGameStore((s) => s.coins);
@@ -23,9 +24,16 @@ export default function HomeDashboard({ onNavigate }: Props) {
 
   return (
     <div className="space-y-4">
-      <header className="pt-2 text-center">
+      <header className="relative pt-2 text-center">
         <h1 className="text-lg font-extrabold text-slate-800 dark:text-slate-100">えいご幻獣クエスト</h1>
         <p className="text-xs text-slate-400 dark:text-slate-500">今日も相棒と一緒に英語を攻略しよう</p>
+        <button
+          onClick={onOpenSettings}
+          aria-label="設定"
+          className="absolute right-0 top-1 text-xl"
+        >
+          ⚙️
+        </button>
       </header>
 
       <div className="flex items-center justify-between rounded-2xl border border-slate-200 bg-white px-4 py-3 dark:border-slate-700 dark:bg-slate-800">

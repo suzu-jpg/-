@@ -1,5 +1,6 @@
 import { useGameStore } from '../store/useGameStore';
-import { STAGES, BOSS_PASS_THRESHOLD, BOSS_QUESTION_COUNT, BATTLE_QUESTION_COUNT } from '../data/questions';
+import { STAGES, BATTLE_QUESTION_COUNT } from '../data/questions';
+import { BOSS_COMPOSITION_COUNT } from '../data/compositions';
 import type { StageLevel, StagePhase } from '../types';
 
 interface Props {
@@ -53,7 +54,7 @@ export default function StageMap({ onStart }: Props) {
                     onClick={() => onStart(stage.level, 'boss')}
                     className="flex-1 rounded-xl bg-rose-500 py-2 text-xs font-bold text-white shadow shadow-rose-500/30 transition-transform active:scale-95"
                   >
-                    {stage.bossEmoji} ボス戦（{BOSS_QUESTION_COUNT}問中{BOSS_PASS_THRESHOLD}問正解でクリア）
+                    {stage.bossEmoji} ボス戦（和文英訳{BOSS_COMPOSITION_COUNT}問・AI採点）
                   </button>
                 </div>
               ) : (
