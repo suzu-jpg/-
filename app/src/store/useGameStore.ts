@@ -3,6 +3,7 @@ import { persist } from 'zustand/middleware';
 import type {
   AchievementCheckCtx,
   DailyMissionProgress,
+  EvolutionBranch,
   OwnedCreature,
   QuestionRecord,
   StageLevel,
@@ -74,6 +75,8 @@ interface GameState {
   finishSession: () => SessionResult | null;
   hatchCreature: (speciesId: string) => boolean;
   setActiveCreature: (speciesId: string) => void;
+  /** 最終進化に到達した幻獣の進化先(かっこよさ/可愛さ)を選ぶ */
+  chooseEvolutionBranch: (speciesId: string, branch: EvolutionBranch) => boolean;
   claimDailyMission: (id: string) => boolean;
   evaluateAchievements: () => string[];
   /** 和文英訳1問ぶんの報酬(スコアに応じた経験値・コイン)を付与する */
@@ -345,6 +348,21 @@ export const useGameStore = create<GameState>()(
         set({ activeSpeciesId: speciesId });
       },
 
+      chooseEvolutionBranch: (speciesId, branch) => {
+        const s = get();
+        const owned = s.ownedCreatures[speciesId];
+        if (!owned || owned.branch) return false;
+        const species = getSpecies(speciesId);
+        const finalLevel = species.finalForms.cool.requiredLevel;
+        if (owned.level < finalLevel) return false;
+
+        set((st) => ({
+          ownedCreatures: { ...st.ownedCreatures, [speciesId]: { ...owned, branch } },
+        }));
+        get().evaluateAchievements();
+        return true;
+      },
+
       claimDailyMission: (id) => {
         const s = get();
         const def = DAILY_MISSION_DEFS.find((d) => d.id === id);
@@ -374,7 +392,7 @@ export const useGameStore = create<GameState>()(
           ownedCreatureCount: Object.keys(s.ownedCreatures).length,
           maxCreatureStage: Math.max(
             0,
-            ...Object.values(s.ownedCreatures).map((c) => getCreatureStage(c.speciesId, c.level).index),
+            ...Object.values(s.ownedCreatures).map((c) => getCreatureStage(c.speciesId, c.level, c.branch).index),
           ),
         };
         const newly = ACHIEVEMENT_DEFS.filter((a) => !s.unlockedAchievements.includes(a.id) && a.check(ctx)).map(

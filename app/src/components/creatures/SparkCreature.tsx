@@ -6,8 +6,10 @@ import {
   CreatureBlush,
   CreatureNose,
   CreatureAura,
+  CuteBow,
   type Palette,
 } from './shared';
+import type { EvolutionBranch } from '../../types';
 
 const PALETTE: Palette = {
   light: '#fef9c3',
@@ -31,8 +33,8 @@ function EggForm() {
   );
 }
 
-/** 羽毛の耳飾り(段階が進むほどフサフサ→猛禽の羽角) */
-function EarTufts({ stage }: { stage: number }) {
+/** 羽毛の耳飾り: stage3はcool=鋭い猛禽の羽角、cute=丸いふわふわタフト */
+function EarTufts({ stage, branch }: { stage: number; branch: EvolutionBranch }) {
   if (stage === 1) {
     return (
       <g>
@@ -41,22 +43,28 @@ function EarTufts({ stage }: { stage: number }) {
       </g>
     );
   }
+  if (stage >= 3 && branch === 'cute') {
+    return (
+      <g>
+        <circle cx="80" cy="48" r="14" fill="#fef9c3" />
+        <circle cx="120" cy="48" r="14" fill="#fef9c3" />
+        <circle cx="80" cy="48" r="7" fill={PALETTE.accent} opacity="0.7" />
+        <circle cx="120" cy="48" r="7" fill={PALETTE.accent} opacity="0.7" />
+      </g>
+    );
+  }
   return (
     <g>
       <path d="M 78 60 Q 66 34 78 10 Q 92 30 86 60 Z" fill={PALETTE.dark} />
       <path d="M 122 60 Q 134 34 122 10 Q 108 30 114 60 Z" fill={PALETTE.dark} />
-      {stage >= 3 && (
-        <>
-          <path d="M 92 52 Q 86 30 98 14 Q 106 32 100 52 Z" fill={PALETTE.accent} />
-        </>
-      )}
+      {stage >= 3 && <path d="M 92 52 Q 86 30 98 14 Q 106 32 100 52 Z" fill={PALETTE.accent} />}
     </g>
   );
 }
 
-/** 翼(段階が進むほど大きく) */
-function Wings({ stage }: { stage: number }) {
-  const spread = stage >= 3 ? 1 : 0.6;
+/** 翼: stage2は控えめ、stage3 coolで大きく広がる。cuteは小さな羽のまま */
+function Wings({ stage, branch }: { stage: number; branch: EvolutionBranch }) {
+  const spread = stage >= 3 && branch === 'cool' ? 1 : 0.55;
   return (
     <g opacity="0.95">
       <path
@@ -74,18 +82,27 @@ function Wings({ stage }: { stage: number }) {
 }
 
 /** しっぽ羽根(雷模様) */
-function TailFeathers({ stage }: { stage: number }) {
+function TailFeathers({ stage, branch }: { stage: number; branch: EvolutionBranch }) {
   return (
     <g>
       <path d="M 144 170 Q 176 168 182 132 Q 184 108 164 112 Q 170 136 154 154 Q 162 164 144 170 Z" fill={`url(#${ID}-body)`} />
       <path d="M 160 128 L 172 116 L 166 128 L 176 118" stroke={PALETTE.accent} strokeWidth="3" fill="none" strokeLinecap="round" opacity="0.8" />
       {stage >= 2 && <path d="M 176 140 Q 194 132 194 108 Q 178 112 172 130 Z" fill={PALETTE.accent} opacity="0.85" />}
-      {stage >= 3 && <path d="M 186 118 Q 202 106 198 82 Q 182 90 178 110 Z" fill="#fef9c3" opacity="0.9" />}
+      {stage >= 3 && branch === 'cool' && <path d="M 186 118 Q 202 106 198 82 Q 182 90 178 110 Z" fill="#fef9c3" opacity="0.9" />}
+      {stage >= 3 && branch === 'cute' && <circle cx="184" cy="100" r="6" fill="#fef9c3" opacity="0.9" />}
     </g>
   );
 }
 
-export default function SparkCreature({ stage, size }: { stage: number; size: number }) {
+export default function SparkCreature({
+  stage,
+  size,
+  branch = 'cool',
+}: {
+  stage: number;
+  size: number;
+  branch?: EvolutionBranch;
+}) {
   return (
     <svg viewBox="0 0 200 220" width={size} height={size * 1.1}>
       <CreatureDefs id={ID} palette={PALETTE} />
@@ -93,14 +110,15 @@ export default function SparkCreature({ stage, size }: { stage: number; size: nu
         <EggForm />
       ) : (
         <>
-          {stage >= 3 && <CreatureAura id={ID} palette={PALETTE} />}
-          {stage >= 2 && <Wings stage={stage} />}
-          <TailFeathers stage={stage} />
-          <EarTufts stage={stage} />
+          {stage >= 3 && <CreatureAura id={ID} palette={PALETTE} variant={branch === 'cute' ? 'sparkle' : 'orb'} />}
+          {stage >= 2 && <Wings stage={stage} branch={branch} />}
+          <TailFeathers stage={stage} branch={branch} />
+          <EarTufts stage={stage} branch={branch} />
           <CreatureBody id={ID} />
           <CreatureLegs id={ID} />
+          {stage >= 3 && branch === 'cute' && <CuteBow x={128} y={62} color="#fde047" />}
           <CreatureBlush palette={PALETTE} />
-          <CreatureEyes id={ID} />
+          <CreatureEyes id={ID} scale={stage >= 3 && branch === 'cute' ? 1.15 : 1} />
           <CreatureNose palette={PALETTE} />
         </>
       )}

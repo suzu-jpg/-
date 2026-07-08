@@ -63,21 +63,43 @@ export function CreatureLegs({ id }: { id: string }) {
   );
 }
 
-/** 光る瞳(左右対称) */
-export function CreatureEyes({ id, spacing = 18 }: { id: string; spacing?: number }) {
+/** 光る瞳(左右対称)。scaleを大きくするとより「可愛い」瞳になる */
+export function CreatureEyes({ id, spacing = 18, scale = 1 }: { id: string; spacing?: number; scale?: number }) {
   const lx = 100 - spacing;
   const rx = 100 + spacing;
   return (
     <>
       {[lx, rx].map((x) => (
         <g key={x}>
-          <circle cx={x} cy="90" r="13" fill={`url(#${id}-eyeglow)`} filter={`url(#${id}-blur-sm)`} />
-          <ellipse cx={x} cy="90" rx="9" ry="10" fill="#1e293b" />
-          <circle cx={x + 2.5} cy="86.5" r="2.6" fill="#ffffff" />
+          <circle cx={x} cy="90" r={13 * scale} fill={`url(#${id}-eyeglow)`} filter={`url(#${id}-blur-sm)`} />
+          <ellipse cx={x} cy="90" rx={9 * scale} ry={10 * scale} fill="#1e293b" />
+          <circle cx={x + 2.5 * scale} cy={86.5} r={2.6 * scale} fill="#ffffff" />
         </g>
       ))}
     </>
   );
+}
+
+/** 「可愛さ重視」最終進化の目印となるリボン飾り */
+export function CuteBow({ x = 128, y = 44, color = '#f472b6' }: { x?: number; y?: number; color?: string }) {
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <path d="M -14 0 Q -22 -10 -14 -16 Q -6 -10 0 0 Q -6 10 -14 16 Q -22 10 -14 0 Z" fill={color} />
+      <path d="M 14 0 Q 22 -10 14 -16 Q 6 -10 0 0 Q 6 10 14 16 Q 22 10 14 0 Z" fill={color} />
+      <circle cx="0" cy="0" r="5" fill={color} stroke="#fff" strokeWidth="1.5" />
+    </g>
+  );
+}
+
+function sparklePath(cx: number, cy: number, r: number): string {
+  const inner = r * 0.35;
+  return [
+    `M ${cx} ${cy - r}`,
+    `Q ${cx + inner} ${cy - inner} ${cx + r} ${cy}`,
+    `Q ${cx + inner} ${cy + inner} ${cx} ${cy + r}`,
+    `Q ${cx - inner} ${cy + inner} ${cx - r} ${cy}`,
+    `Q ${cx - inner} ${cy - inner} ${cx} ${cy - r} Z`,
+  ].join(' ');
 }
 
 /** ほっぺの赤み */
@@ -95,8 +117,19 @@ export function CreatureNose({ palette }: { palette: Palette }) {
   return <ellipse cx="100" cy="109" rx="3.4" ry="2.6" fill={palette.dark} opacity="0.75" />;
 }
 
-/** 最終進化(stage3)を彩る、周囲に舞う光の粒子 */
-export function CreatureAura({ id, palette }: { id: string; palette: Palette }) {
+/**
+ * 最終進化(stage3)を彩る、周囲に舞う光の粒子。
+ * variant='orb'(cool向け・丸い光)/'sparkle'(cute向け・きらきら星形)
+ */
+export function CreatureAura({
+  id,
+  palette,
+  variant = 'orb',
+}: {
+  id: string;
+  palette: Palette;
+  variant?: 'orb' | 'sparkle';
+}) {
   const dots = [
     { x: 36, y: 70, r: 5 },
     { x: 168, y: 60, r: 4 },
@@ -108,9 +141,13 @@ export function CreatureAura({ id, palette }: { id: string; palette: Palette }) 
   return (
     <>
       <circle cx="100" cy="130" r="98" fill={`url(#${id}-aura)`} opacity="0.5" />
-      {dots.map((d, i) => (
-        <circle key={i} cx={d.x} cy={d.y} r={d.r} fill={palette.glow} opacity="0.85" />
-      ))}
+      {dots.map((d, i) =>
+        variant === 'sparkle' ? (
+          <path key={i} d={sparklePath(d.x, d.y, d.r * 1.4)} fill={palette.glow} opacity="0.95" />
+        ) : (
+          <circle key={i} cx={d.x} cy={d.y} r={d.r} fill={palette.glow} opacity="0.85" />
+        ),
+      )}
     </>
   );
 }

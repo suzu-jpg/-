@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import { useGameStore } from '../store/useGameStore';
 import { CREATURE_SPECIES, ELEMENT_THEME } from '../data/creatures';
 import CreatureCard from './CreatureCard';
+import EvolutionChoiceModal from './EvolutionChoiceModal';
 
 const HATCH_COST = 50;
 
@@ -11,6 +13,7 @@ export default function Zukan() {
   const coins = useGameStore((s) => s.coins);
   const hatchCreature = useGameStore((s) => s.hatchCreature);
   const setActiveCreature = useGameStore((s) => s.setActiveCreature);
+  const [evolvingSpeciesId, setEvolvingSpeciesId] = useState<string | null>(null);
 
   return (
     <div className="space-y-4 pb-4">
@@ -29,7 +32,14 @@ export default function Zukan() {
           if (owned) {
             return (
               <div key={species.id} className="space-y-1.5">
-                <CreatureCard speciesId={species.id} level={owned.level} exp={owned.exp} compact />
+                <CreatureCard
+                  speciesId={species.id}
+                  level={owned.level}
+                  exp={owned.exp}
+                  branch={owned.branch}
+                  compact
+                  onEvolve={() => setEvolvingSpeciesId(species.id)}
+                />
                 <button
                   onClick={() => setActiveCreature(species.id)}
                   disabled={isActive}
@@ -69,6 +79,10 @@ export default function Zukan() {
           );
         })}
       </div>
+
+      {evolvingSpeciesId && (
+        <EvolutionChoiceModal speciesId={evolvingSpeciesId} onClose={() => setEvolvingSpeciesId(null)} />
+      )}
     </div>
   );
 }

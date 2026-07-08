@@ -18,8 +18,11 @@ export interface Question {
 
 export type ElementType = 'leaf' | 'flame' | 'aqua' | 'spark';
 
+// 最終進化の分岐先。「かっこよさ重視」か「可愛さ重視」かをプレイヤーが選ぶ
+export type EvolutionBranch = 'cool' | 'cute';
+
 export interface CreatureStageDef {
-  stage: number; // 0=たまご/幼体 ... 3=最終形態
+  stage: number; // 0=たまご/種 ... 3=最終形態
   name: string;
   emoji: string;
   flavor: string;
@@ -33,13 +36,18 @@ export interface CreatureSpecies {
   description: string;
   /** このステージ(ダンジョン)をクリアすると孵化できるようになる */
   unlockStage: StageLevel;
+  /** 卵/種→幼体→成長期の共通ルート(stage 0〜2) */
   stages: CreatureStageDef[];
+  /** 最終進化(stage3)の分岐先。到達時にプレイヤーがどちらかを選ぶ */
+  finalForms: Record<EvolutionBranch, CreatureStageDef>;
 }
 
 export interface OwnedCreature {
   speciesId: string;
   level: number;
   exp: number;
+  /** 最終進化の選択先。未選択のうちはundefined(成長期のまま足踏みする) */
+  branch?: EvolutionBranch;
   nickname?: string;
 }
 

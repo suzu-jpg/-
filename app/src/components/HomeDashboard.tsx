@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import { useGameStore } from '../store/useGameStore';
 import { expToNextLevel } from '../logic/leveling';
 import CreatureCard from './CreatureCard';
+import EvolutionChoiceModal from './EvolutionChoiceModal';
 import DailyMissions from './DailyMissions';
 import type { Tab } from '../types';
 
@@ -18,6 +20,7 @@ export default function HomeDashboard({ onNavigate, onOpenSettings }: Props) {
   const loginStreak = useGameStore((s) => s.loginStreak);
   const activeSpeciesId = useGameStore((s) => s.activeSpeciesId);
   const activeCreature = useGameStore((s) => s.ownedCreatures[s.activeSpeciesId]);
+  const [evolvingSpeciesId, setEvolvingSpeciesId] = useState<string | null>(null);
 
   const need = expToNextLevel(playerLevel);
   const pct = Math.min(100, Math.round((playerExp / need) * 100));
@@ -54,7 +57,13 @@ export default function HomeDashboard({ onNavigate, onOpenSettings }: Props) {
       </div>
 
       {activeCreature && (
-        <CreatureCard speciesId={activeSpeciesId} level={activeCreature.level} exp={activeCreature.exp} />
+        <CreatureCard
+          speciesId={activeSpeciesId}
+          level={activeCreature.level}
+          exp={activeCreature.exp}
+          branch={activeCreature.branch}
+          onEvolve={() => setEvolvingSpeciesId(activeSpeciesId)}
+        />
       )}
 
       <div className="grid grid-cols-2 gap-3">
@@ -78,6 +87,10 @@ export default function HomeDashboard({ onNavigate, onOpenSettings }: Props) {
       </button>
 
       <DailyMissions />
+
+      {evolvingSpeciesId && (
+        <EvolutionChoiceModal speciesId={evolvingSpeciesId} onClose={() => setEvolvingSpeciesId(null)} />
+      )}
     </div>
   );
 }
