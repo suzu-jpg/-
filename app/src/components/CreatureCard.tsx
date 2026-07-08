@@ -10,7 +10,7 @@ interface Props {
   branch?: EvolutionBranch;
   compact?: boolean;
   bump?: number; // 変わるたびにポップアニメーションを再生するためのキー
-  /** 最終進化に到達していて未選択のとき、進化選択を促すボタンを表示する */
+  /** 進化ルート選択(4分岐)に到達していて未選択のとき、選択を促すボタンを表示する */
   onEvolve?: () => void;
 }
 
@@ -56,7 +56,7 @@ export default function CreatureCard({ speciesId, level, exp, branch, compact, b
           <CreatureStage element={species.element} stage={index} size={76} branch={branch} bump={bump} />
         </div>
         <div className={`mt-1 text-sm font-bold ${theme.text} dark:text-slate-100`}>{def.name}</div>
-        <div className="text-xs text-slate-500 dark:text-slate-400">Lv.{level} ・ 進化{index}/3</div>
+        <div className="text-xs text-slate-500 dark:text-slate-400">Lv.{level} ・ 進化{index}/4</div>
         {canEvolve && onEvolve && (
           <button
             onClick={onEvolve}
@@ -88,7 +88,7 @@ export default function CreatureCard({ speciesId, level, exp, branch, compact, b
           onClick={onEvolve}
           className="mt-3 w-full animate-pulse rounded-2xl bg-amber-400 py-2.5 text-sm font-bold text-white shadow shadow-amber-400/40 transition-transform active:scale-95"
         >
-          ✨ 最終進化できる！進化先を選ぶ
+          ✨ 進化できる！4つの姿から選ぶ
         </button>
       ) : (
         <div className="mt-3">

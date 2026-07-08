@@ -1,6 +1,23 @@
 // 幻獣SVGイラストの共通パーツ(体・脚・目・頬・オーラ)。
 // viewBox は全種族共通で "0 0 200 220" に統一する。
 
+import type { EvolutionBranch } from '../../types';
+
+/** 進化4ルート共通のスタイル指針(瞳の大きさ・オーラ形状・リボンの有無) */
+export interface BranchStyle {
+  auraVariant: 'orb' | 'sparkle';
+  eyeScale: number;
+  showBow: boolean;
+  bowColor: string;
+}
+
+export const BRANCH_STYLE: Record<EvolutionBranch, BranchStyle> = {
+  valor: { auraVariant: 'orb', eyeScale: 1, showBow: false, bowColor: '' },
+  grace: { auraVariant: 'orb', eyeScale: 1.05, showBow: false, bowColor: '' },
+  bloom: { auraVariant: 'sparkle', eyeScale: 1.15, showBow: true, bowColor: '#f9a8d4' },
+  twinkle: { auraVariant: 'sparkle', eyeScale: 1.2, showBow: true, bowColor: '#fde68a' },
+};
+
 export interface Palette {
   light: string; // 体の明るい面
   mid: string; // 体のベース色

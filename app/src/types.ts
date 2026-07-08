@@ -18,15 +18,22 @@ export interface Question {
 
 export type ElementType = 'leaf' | 'flame' | 'aqua' | 'spark';
 
-// 最終進化の分岐先。「かっこよさ重視」か「可愛さ重視」かをプレイヤーが選ぶ
-export type EvolutionBranch = 'cool' | 'cute';
+// 進化の分岐先。成長期第3段階への進化時にプレイヤーが4方向から選ぶ。
+// valor=勇壮(かっこよさ) / grace=気高さ(かっこよさ) / bloom=可憐(可愛さ) / twinkle=きらめき(可愛さ)
+export type EvolutionBranch = 'valor' | 'grace' | 'bloom' | 'twinkle';
 
 export interface CreatureStageDef {
-  stage: number; // 0=たまご/種 ... 3=最終形態
+  stage: number; // 0=卵/種 1=幼生 2=成長期 3=成長期(分岐後) 4=成獣(最終形態)
   name: string;
   emoji: string;
   flavor: string;
   requiredLevel: number; // このステージに到達するのに必要な幻獣レベル
+}
+
+/** 1つの分岐ルートが持つ、成長期第3段階→成獣最終形態の2形態 */
+export interface BranchForms {
+  stage3: CreatureStageDef;
+  stage4: CreatureStageDef;
 }
 
 export interface CreatureSpecies {
@@ -36,17 +43,17 @@ export interface CreatureSpecies {
   description: string;
   /** このステージ(ダンジョン)をクリアすると孵化できるようになる */
   unlockStage: StageLevel;
-  /** 卵/種→幼体→成長期の共通ルート(stage 0〜2) */
+  /** 卵/種→幼生→成長期の共通ルート(stage 0〜2) */
   stages: CreatureStageDef[];
-  /** 最終進化(stage3)の分岐先。到達時にプレイヤーがどちらかを選ぶ */
-  finalForms: Record<EvolutionBranch, CreatureStageDef>;
+  /** 成長期第3段階で分岐する4ルート。選んだ後は最終形態まで自動で進む */
+  branches: Record<EvolutionBranch, BranchForms>;
 }
 
 export interface OwnedCreature {
   speciesId: string;
   level: number;
   exp: number;
-  /** 最終進化の選択先。未選択のうちはundefined(成長期のまま足踏みする) */
+  /** 選んだ進化ルート。未選択のうちはundefined(成長期のまま足踏みする) */
   branch?: EvolutionBranch;
   nickname?: string;
 }

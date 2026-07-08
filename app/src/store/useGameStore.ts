@@ -10,7 +10,7 @@ import type {
   StagePhase,
 } from '../types';
 import { QUESTIONS_BY_LEVEL, BOSS_QUESTION_COUNT, BOSS_PASS_THRESHOLD, BATTLE_QUESTION_COUNT } from '../data/questions';
-import { CREATURE_SPECIES, getCreatureStage, getSpecies } from '../data/creatures';
+import { CREATURE_SPECIES, STAGE3_LEVEL, getCreatureStage, getSpecies } from '../data/creatures';
 import { DAILY_MISSION_DEFS, todayKey } from '../data/dailyMissions';
 import { ACHIEVEMENT_DEFS } from '../data/achievements';
 import { addExp, calcExpGain, calcCoinGain } from '../logic/leveling';
@@ -352,9 +352,7 @@ export const useGameStore = create<GameState>()(
         const s = get();
         const owned = s.ownedCreatures[speciesId];
         if (!owned || owned.branch) return false;
-        const species = getSpecies(speciesId);
-        const finalLevel = species.finalForms.cool.requiredLevel;
-        if (owned.level < finalLevel) return false;
+        if (owned.level < STAGE3_LEVEL) return false;
 
         set((st) => ({
           ownedCreatures: { ...st.ownedCreatures, [speciesId]: { ...owned, branch } },

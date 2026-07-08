@@ -72,10 +72,17 @@ export const ACHIEVEMENT_DEFS: AchievementDef[] = [
     check: (ctx) => ctx.ownedCreatureCount >= 3,
   },
   {
+    id: 'evolve_branch',
+    title: '進化のわかれ道',
+    description: '幻獣の進化ルートを選ぶ',
+    icon: '🔀',
+    check: (ctx) => ctx.maxCreatureStage >= 3,
+  },
+  {
     id: 'final_form',
     title: '幻獣、真の姿へ',
-    description: '幻獣を完全体まで進化させる',
+    description: '幻獣を完全体(成獣)まで進化させる',
     icon: '🐉',
-    check: (ctx) => ctx.maxCreatureStage >= 3,
+    check: (ctx) => ctx.maxCreatureStage >= 4,
   },
 ];
